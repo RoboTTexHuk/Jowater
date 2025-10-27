@@ -1,0 +1,1233 @@
+<!DOCTYPE html><html lang="en"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>JoWater</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts (system fallback + dynamic selection in Settings) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link id="google-fonts" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=SF+Pro+Display:wght@400;500;600;700;800&amp;family=Roboto:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+
+  <!-- FontAwesome -->
+  <script>
+    window.FontAwesomeConfig = { autoReplaceSvg: 'nest' };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <!-- Highcharts -->
+  <script src="https://code.highcharts.com/highcharts.js"></script>
+  <script src="https://code.highcharts.com/highcharts-more.js"></script>
+  <script src="https://code.highcharts.com/modules/solid-gauge.js"></script>
+  <script src="https://code.highcharts.com/modules/exporting.js"></script>
+  <script src="https://code.highcharts.com/modules/export-data.js"></script>
+  <script src="https://code.highcharts.com/modules/accessibility.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --safe-top: env(safe-area-inset-top);
+      --safe-bottom: env(safe-area-inset-bottom);
+      --safe-left: env(safe-area-inset-left);
+      --safe-right: env(safe-area-inset-right);
+    }
+    html, body { height: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body { font-family: var(--app-font, 'Inter'), ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, Apple Color Emoji, Segoe UI Emoji; }
+    ::-webkit-scrollbar { display: none; }
+    .tap-highlight-none { -webkit-tap-highlight-color: transparent; }
+    .ios-scroll { -webkit-overflow-scrolling: touch; }
+    .sheet-handle::before { content: ''; display: block; width: 48px; height: 5px; border-radius: 3px; background: #3b4160; margin: 4px auto 8px; }
+    /* Theme tokens (light/dark) are set by data-theme on html */
+    html[data-theme="dark"] {
+      --c-bg: #0d1226;
+      --c-surface: #1a2035;
+      --c-surface-2: #252c48;
+      --c-text: #ffffff;
+      --c-muted: #a0aec0;
+      --c-accent: #4fd1c5;
+      --c-primary: #f5b524;
+      --c-ring: rgba(245,181,36,0.4);
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --c-bg: #f7fafc;
+      --c-surface: #ffffff;
+      --c-surface-2: #e2e8f0;
+      --c-text: #0f172a;
+      --c-muted: #475569;
+      --c-accent: #0ea5e9;
+      --c-primary: #f59e0b;
+      --c-ring: rgba(14,165,233,0.3);
+    }
+    .theme-bg { background-color: var(--c-bg); }
+    .theme-surface { background-color: var(--c-surface); }
+    .theme-surface-2 { background-color: var(--c-surface-2); }
+    .theme-text { color: var(--c-text); }
+    .theme-muted { color: var(--c-muted); }
+    .theme-border { border-color: var(--c-surface-2); }
+    .theme-accent { color: var(--c-accent); }
+    .theme-primary { color: var(--c-primary); }
+    .ring-primary { box-shadow: 0 0 0 4px var(--c-ring); }
+
+    /* Card base */
+    .card { background: var(--c-surface); border: 1px solid var(--c-surface-2); border-radius: 16px; }
+
+    /* Reduce 300ms click delay highlight iOS */
+    button, input, select { -webkit-tap-highlight-color: transparent; }
+  </style>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0d1226',
+            'navy-light': '#1a2035',
+            'navy-lighter': '#252c48',
+            gold: '#f5b524',
+            cyan: '#4fd1c5',
+            'light-gray': '#a0aec0',
+          }
+        }
+      }
+    }
+  </script>
+<script src="https://puc.poecdn.net/authenticated_preview_page/syncedState.3f7572448765332f3047.js"></script></head>
+
+<body class="theme-bg theme-text antialiased tap-highlight-none">
+  <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-[calc(16px+env(safe-area-inset-bottom))] theme-surface border theme-border theme-text px-4 py-2 rounded-xl shadow-lg hidden z-50"></div>
+
+  <div id="app" class="min-h-screen w-full max-w-[820px] md:max-w-[834px] lg:max-w-[1024px] mx-auto flex flex-col" style="padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);">
+
+    <!-- HEADER -->
+    <header class="flex items-center justify-between p-4 pt-[calc(24px+env(safe-area-inset-top))]">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-droplet text-3xl" style="color: var(--c-primary)"></i>
+        <h1 class="text-2xl font-bold tracking-tight">JoWater</h1>
+      </div>
+
+      <button id="open-settings" class="relative hover:opacity-90 focus:outline-none" aria-label="Open Settings">
+        <div class="w-10 h-10 rounded-full border-2" style="border-color: var(--c-primary); background: var(--c-surface-2); display:grid; place-items:center;">
+          <span class="font-bold" style="color: var(--c-primary)">J</span>
+        </div>
+        <span class="absolute top-0 right-0 block h-3 w-3 rounded-full" style="background: var(--c-accent); box-shadow: 0 0 0 2px var(--c-bg)"></span>
+      </button>
+    </header>
+
+    <!-- MAIN SCROLLER -->
+    <main id="main" class="flex-grow p-4 overflow-y-auto ios-scroll">
+
+      <!-- HOME SECTION -->
+      <section id="tab-home" data-tab-panel="" class="space-y-8">
+
+        <!-- Daily Goal -->
+        <section class="text-center">
+          <div class="flex items-center justify-between px-2 mb-2">
+            <h2 class="text-lg font-medium theme-muted">Daily Plain Water Goal</h2>
+            <button id="edit-goal" class="text-xs theme-surface px-3 py-1 rounded-lg border theme-border hover:opacity-90">
+              Edit
+            </button>
+          </div>
+          <div id="water-gauge" class="relative w-full h-64 md:h-72 lg:h-80 card"></div>
+          <p id="goal-sub" class="text-sm theme-muted mt-2"></p>
+        </section>
+
+        <!-- Quick Log -->
+        <section>
+          <div class="flex flex-wrap items-center justify-between gap-3 px-2 mb-3">
+            <h3 class="text-lg font-semibold theme-muted">Quick Log Intake</h3>
+            <div class="flex items-center gap-2">
+              <button id="minus-amount" class="w-9 h-9 flex items-center justify-center theme-surface rounded-lg border theme-border hover:opacity-90" aria-label="Decrease Amount">
+                <i class="fa-solid fa-minus"></i>
+              </button>
+              <div id="quick-amount" class="min-w-[90px] text-center font-semibold">250 ml</div>
+              <button id="plus-amount" class="w-9 h-9 flex items-center justify-center theme-surface rounded-lg border theme-border hover:opacity-90" aria-label="Increase Amount">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <button data-source="tap" class="quick-btn card p-4 rounded-xl flex items-center justify-center gap-3 hover:ring-primary transition-[box-shadow]">
+              <i class="fa-solid fa-faucet-drip text-2xl" style="color: var(--c-primary)"></i>
+              <span class="font-semibold">Tap</span>
+            </button>
+            <button data-source="filter" class="quick-btn card p-4 rounded-xl flex items-center justify-center gap-3 hover:ring-primary transition-[box-shadow]">
+              <i class="fa-solid fa-filter text-2xl" style="color: var(--c-primary)"></i>
+              <span class="font-semibold">Filter</span>
+            </button>
+            <button data-source="bottled" class="quick-btn card p-4 rounded-xl flex items-center justify-center gap-3 hover:ring-primary transition-[box-shadow]">
+              <i class="fa-solid fa-bottle-water text-2xl" style="color: var(--c-primary)"></i>
+              <span class="font-semibold">Bottled</span>
+            </button>
+            <button data-source="fountain" class="quick-btn card p-4 rounded-xl flex items-center justify-center gap-3 hover:ring-primary transition-[box-shadow]">
+              <i class="fa-solid fa-hand-holding-droplet text-2xl" style="color: var(--c-primary)"></i>
+              <span class="font-semibold">Fountain</span>
+            </button>
+          </div>
+          <p class="text-xs theme-muted mt-2 px-2">
+            Tracks only plain water intake (no sugar/calories). Other drinks are excluded from the goal.
+          </p>
+        </section>
+
+        <!-- Reminders -->
+        <section class="mt-8">
+          <h3 class="text-lg font-semibold mb-4 theme-muted px-2">Reminders &amp; Tasks</h3>
+          <div id="reminders" class="space-y-3"></div>
+        </section>
+
+      </section>
+
+      <!-- FILTERS SECTION -->
+      <section id="tab-filters" data-tab-panel="" class="hidden space-y-6">
+        <div class="flex items-center justify-between px-2">
+          <h3 class="text-lg font-semibold theme-muted">My Filters</h3>
+          <button id="add-filter" class="text-xs px-3 py-1 rounded-lg hover:opacity-90" style="background: var(--c-primary); color: var(--c-bg);">
+            <i class="fa-solid fa-plus mr-1"></i> Add
+          </button>
+        </div>
+        <div id="filters-list" class="space-y-4"></div>
+
+        <!-- Checklist -->
+        <div>
+          <div class="flex items-center justify-between px-2 mb-3">
+            <h3 class="text-lg font-semibold theme-muted">Maintenance Checklist</h3>
+            <button id="add-task" class="text-xs theme-surface px-3 py-1 rounded-lg border theme-border hover:opacity-90">
+              Add
+            </button>
+          </div>
+          <div id="checklist" class="card p-4 rounded-xl space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- STATS SECTION -->
+      <section id="tab-stats" data-tab-panel="" class="hidden space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="card p-3 rounded-xl">
+            <h5 class="text-sm theme-muted mb-2">Last 7 Days</h5>
+            <div id="weekly-chart" class="h-48 md:h-56"></div>
+          </div>
+          <div class="card p-3 rounded-xl">
+            <h5 class="text-sm theme-muted mb-2">Sources (share)</h5>
+            <div id="source-pie" class="h-56"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS SECTION -->
+      <section id="tab-settings" data-tab-panel="" class="hidden space-y-6">
+        <div class="card p-4 rounded-xl">
+          <h3 class="text-lg font-bold mb-3">Appearance</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="text-xs theme-muted">Theme</label>
+              <select id="set-theme" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+                <option value="system">System</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs theme-muted">Font</label>
+              <select id="set-font" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3">
+                <option value="Inter">Inter</option>
+                <option value="System">SF Pro (System)</option>
+                <option value="Roboto">Roboto</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs theme-muted">Accent Color</label>
+              <select id="set-accent" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3">
+                <option value="#4fd1c5">Cyan</option>
+                <option value="#22c55e">Green</option>
+                <option value="#0ea5e9">Sky</option>
+                <option value="#a78bfa">Violet</option>
+                <option value="#f97316">Orange</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-4">
+            <label class="inline-flex items-center gap-3 cursor-pointer">
+              <input id="set-reduce-motion" type="checkbox" class="scale-110">
+              <span>Reduce Motion (less animations)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card p-4 rounded-xl">
+          <h3 class="text-lg font-bold mb-3">Data</h3>
+          <div class="flex flex-wrap gap-2">
+            <button id="export-data" class="px-3 py-2 rounded-lg border theme-border hover:opacity-90">Export JSON</button>
+            <button id="import-data" class="px-3 py-2 rounded-lg border theme-border hover:opacity-90">Import JSON</button>
+            <button id="reset-data" class="px-3 py-2 rounded-lg" style="background: var(--c-primary); color: var(--c-bg);">Reset (demo)</button>
+            <input id="import-file" type="file" accept="application/json" class="hidden">
+          </div>
+        </div>
+
+        <div class="card p-4 rounded-xl">
+          <h3 class="text-lg font-bold mb-3">About</h3>
+          <p class="theme-muted text-sm">Designed for iPad (iOS-friendly). No alerts/localStorage errors. Uses in-memory storage fallback when sandboxed.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="sticky bottom-0 theme-surface/80 backdrop-blur-sm border-t theme-border" style="padding-bottom: env(safe-area-inset-bottom);">
+      <div class="flex justify-around items-center h-20">
+        <button data-tab="home" class="nav-btn flex flex-col items-center gap-1 theme-accent" aria-label="Home">
+          <i class="fa-solid fa-house text-xl"></i>
+          <span class="text-xs font-medium">Home</span>
+        </button>
+        <button data-tab="stats" class="nav-btn flex flex-col items-center gap-1 theme-muted hover:opacity-90" aria-label="Stats">
+          <i class="fa-solid fa-chart-pie text-xl"></i>
+          <span class="text-xs font-medium">Stats</span>
+        </button>
+        <button id="add-water-fab" class="w-16 h-16 rounded-full flex items-center justify-center -mt-10 shadow-lg" style="background: var(--c-primary);" aria-label="Add Water">
+          <i class="fa-solid fa-plus text-2xl" style="color: var(--c-bg)"></i>
+        </button>
+        <button data-tab="filters" class="nav-btn flex flex-col items-center gap-1 theme-muted hover:opacity-90" aria-label="Filters">
+          <i class="fa-solid fa-filter text-xl"></i>
+          <span class="text-xs font-medium">Filters</span>
+        </button>
+        <button data-tab="settings" class="nav-btn flex flex-col items-center gap-1 theme-muted hover:opacity-90" aria-label="Settings">
+          <i class="fa-solid fa-gear text-xl"></i>
+          <span class="text-xs font-medium">Settings</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Backdrop -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-black/50 hidden"></div>
+
+  <!-- Goal Modal -->
+  <div id="goal-modal" class="fixed inset-x-0 bottom-0 max-w-[834px] mx-auto theme-surface rounded-t-2xl border-t theme-border p-4 hidden sheet-handle">
+    <div class="flex items-center justify-between mb-3">
+      <h4 class="font-bold">Edit Daily Goal</h4>
+      <button class="close-modal theme-muted hover:opacity-90" aria-label="Close"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <label class="text-sm theme-muted">Goal (ml)</label>
+    <input id="goal-input" type="number" min="250" step="50" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3 focus:outline-none">
+    <div class="flex items-center justify-between mt-4">
+      <button class="close-modal px-4 py-2 rounded-lg theme-bg border theme-border">Cancel</button>
+      <button id="save-goal" class="px-4 py-2 rounded-lg font-semibold hover:opacity-90" style="background: var(--c-primary); color: var(--c-bg);">Save</button>
+    </div>
+  </div>
+
+  <!-- Add Water Modal -->
+  <div id="add-water-modal" class="fixed inset-x-0 bottom-0 max-w-[834px] mx-auto theme-surface rounded-t-2xl border-t theme-border p-4 hidden sheet-handle">
+    <div class="flex items-center justify-between mb-3">
+      <h4 class="font-bold">Add Water</h4>
+      <button class="close-modal theme-muted hover:opacity-90" aria-label="Close"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="col-span-2 md:col-span-2">
+        <label class="text-xs theme-muted">Source</label>
+        <select id="add-source" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3">
+          <option value="tap">Tap</option>
+          <option value="filter">Filter</option>
+          <option value="bottled">Bottled</option>
+          <option value="fountain">Fountain</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs theme-muted">Amount (ml)</label>
+        <input id="add-amount" type="number" min="50" step="50" value="250" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3">
+      </div>
+      <div>
+        <label class="text-xs theme-muted">Date &amp; Time</label>
+        <input id="add-datetime" type="datetime-local" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3">
+      </div>
+    </div>
+    <div class="flex items-center justify-between mt-4">
+      <button class="close-modal px-4 py-2 rounded-lg theme-bg border theme-border">Cancel</button>
+      <button id="confirm-add-water" class="px-4 py-2 rounded-lg font-semibold hover:opacity-90" style="background: var(--c-primary); color: var(--c-bg);">Add</button>
+    </div>
+  </div>
+
+  <!-- Add/Edit Filter Modal -->
+  <div id="filter-modal" class="fixed inset-x-0 bottom-0 max-w-[834px] mx-auto theme-surface rounded-t-2xl border-t theme-border p-4 hidden sheet-handle">
+    <div class="flex items-center justify-between mb-3">
+      <h4 class="font-bold">Filter</h4>
+      <button class="close-modal theme-muted hover:opacity-90" aria-label="Close"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+      <div>
+        <label class="text-xs theme-muted">Name</label>
+        <input id="f-name" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3" placeholder="Kitchen Pitcher">
+      </div>
+      <div>
+        <label class="text-xs theme-muted">Type</label>
+        <select id="f-type" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3">
+          <option value="pitcher">Pitcher</option>
+          <option value="inline">In-line</option>
+          <option value="ro">RO</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs theme-muted">Install Date</label>
+        <input id="f-start" type="date" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3">
+      </div>
+      <div>
+        <label class="text-xs theme-muted">Lifespan (liters)</label>
+        <input id="f-liters" type="number" min="50" step="10" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3" placeholder="400">
+      </div>
+      <div>
+        <label class="text-xs theme-muted">Lifespan (days)</label>
+        <input id="f-days" type="number" min="1" step="1" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3" placeholder="60">
+      </div>
+      <div>
+        <label class="text-xs theme-muted">Used (liters)</label>
+        <input id="f-used" type="number" min="0" step="1" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3" placeholder="0">
+      </div>
+    </div>
+    <div class="flex items-center justify-between mt-4">
+      <button class="close-modal px-4 py-2 rounded-lg theme-bg border theme-border">Cancel</button>
+      <button id="save-filter" class="px-4 py-2 rounded-lg font-semibold hover:opacity-90" style="background: var(--c-primary); color: var(--c-bg);">Save</button>
+    </div>
+  </div>
+
+  <!-- Add/Edit Task Modal -->
+  <div id="task-modal" class="fixed inset-x-0 bottom-0 max-w-[834px] mx-auto theme-surface rounded-t-2xl border-t theme-border p-4 hidden sheet-handle">
+    <div class="flex items-center justify-between mb-3">
+      <h4 class="font-bold">Maintenance Task</h4>
+      <button class="close-modal theme-muted hover:opacity-90" aria-label="Close"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <label class="text-xs theme-muted">Title</label>
+    <input id="task-title" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3" placeholder="Rinse pitcher before refill">
+    <div class="grid grid-cols-2 gap-3 mt-3">
+      <div>
+        <label class="text-xs theme-muted">Repeat every (days)</label>
+        <input id="task-interval" type="number" min="0" step="1" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3" placeholder="7">
+        <p class="text-[10px] theme-muted mt-1">0 means one-time task</p>
+      </div>
+      <div>
+        <label class="text-xs theme-muted">Next due</label>
+        <input id="task-due" type="date" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3">
+      </div>
+    </div>
+    <div class="flex items-center justify-between mt-4">
+      <button class="close-modal px-4 py-2 rounded-lg theme-bg border theme-border">Cancel</button>
+      <button id="save-task" class="px-4 py-2 rounded-lg font-semibold hover:opacity-90" style="background: var(--c-primary); color: var(--c-bg);">Save</button>
+    </div>
+  </div>
+
+  <script>
+    // ---------------- Safe Storage (no localStorage errors in sandbox) ----------------
+    const SafeStorage = (() => {
+      try {
+        const testKey = '__test__';
+        window.localStorage.setItem(testKey, '1');
+        window.localStorage.removeItem(testKey);
+        return {
+          get: (k, f) => {
+            try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; }
+          },
+          set: (k, v) => { localStorage.setItem(k, JSON.stringify(v)); }
+        };
+      } catch {
+        const mem = new Map();
+        return {
+          get: (k, f) => mem.has(k) ? mem.get(k) : f,
+          set: (k, v) => mem.set(k, v)
+        };
+      }
+    })();
+
+    // ---------------- Toast (replaces alert) ----------------
+    const Toast = {
+      el: null, timer: null,
+      show(msg, ms = 2200) {
+        if (!this.el) this.el = document.getElementById('toast');
+        this.el.textContent = msg;
+        this.el.classList.remove('hidden');
+        clearTimeout(this.timer);
+        this.timer = setTimeout(()=> this.hide(), ms);
+      },
+      hide() { if (this.el) this.el.classList.add('hidden'); }
+    };
+
+    // ---------------- App State ----------------
+    const state = {
+      goalMl: SafeStorage.get('goalMl', 2500),
+      quickAmount: SafeStorage.get('quickAmount', 250),
+      entries: SafeStorage.get('entries', []),
+      filters: SafeStorage.get('filters', []),
+      tasks: SafeStorage.get('tasks', []),
+      mutedReminders: SafeStorage.get('mutedReminders', {}),
+      // Settings
+      settings: SafeStorage.get('settings', {
+        theme: 'system', // 'dark' | 'light' | 'system'
+        font: 'Inter',   // 'Inter' | 'System' | 'Roboto'
+        accent: '#4fd1c5',
+        reduceMotion: false
+      }),
+      // UI
+      currentTab: SafeStorage.get('currentTab', 'home')
+    };
+    const save = () => {
+      SafeStorage.set('goalMl', state.goalMl);
+      SafeStorage.set('quickAmount', state.quickAmount);
+      SafeStorage.set('entries', state.entries);
+      SafeStorage.set('filters', state.filters);
+      SafeStorage.set('tasks', state.tasks);
+      SafeStorage.set('mutedReminders', state.mutedReminders);
+      SafeStorage.set('settings', state.settings);
+      SafeStorage.set('currentTab', state.currentTab);
+    };
+    const uid = () => Math.random().toString(36).slice(2, 10);
+    const todayYMD = () => new Date().toISOString().slice(0,10);
+
+    // ---------------- Theme & Font Application ----------------
+    function applyAppearance() {
+      // Theme
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const themeToUse = state.settings.theme === 'system' ? (prefersDark ? 'dark' : 'light') : state.settings.theme;
+      document.documentElement.setAttribute('data-theme', themeToUse);
+
+      // Font
+      let fontStack = "'Inter'";
+      if (state.settings.font === 'System') fontStack = "-apple-system, 'SF Pro Display', 'SF Pro Text', system-ui";
+      if (state.settings.font === 'Roboto') fontStack = "'Roboto'";
+      document.body.style.setProperty('--app-font', fontStack);
+
+      // Accent
+      document.documentElement.style.setProperty('--c-accent', state.settings.accent);
+      // Adjust primary slightly to keep original brand feeling; we keep primary as is to preserve design.
+    }
+
+    // Watch system theme changes when 'system' selected
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', e => {
+        if (state.settings.theme === 'system') applyAppearance();
+      });
+    }
+
+    // ---------------- Tabs Router ----------------
+    const tabButtons = () => Array.from(document.querySelectorAll('.nav-btn'));
+    const panels = () => Array.from(document.querySelectorAll('[data-tab-panel]'));
+    function setTab(tab) {
+      state.currentTab = tab;
+      save();
+      panels().forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
+      tabButtons().forEach(b => {
+        const active = b.getAttribute('data-tab') === tab;
+        b.classList.toggle('theme-accent', active);
+        b.classList.toggle('theme-muted', !active);
+      });
+      // Render on demand
+      if (tab === 'stats') renderStats();
+      if (tab === 'filters') { renderFilters(); renderChecklist(); }
+      if (tab === 'home') { renderGauge(); renderReminders(); }
+      if (tab === 'settings') syncSettingsUI();
+    }
+
+    // ---------------- Charts: Gauge & Stats ----------------
+    function dayTotalMl(dateISO) {
+      const start = new Date(dateISO + 'T00:00:00');
+      const end = new Date(dateISO + 'T23:59:59.999');
+      return state.entries
+        .filter(e => {
+          const d = new Date(e.ts);
+          return d >= start && d <= end;
+        })
+        .reduce((s, e) => s + (e.amount || 0), 0);
+    }
+
+    let gaugeChart;
+    function renderGauge() {
+      const ml = dayTotalMl(todayYMD());
+      const goalL = Math.max(state.goalMl/1000, 0.5);
+      const valueL = Math.min(ml/1000, goalL);
+      const bg = getComputedStyle(document.documentElement).getPropertyValue('--c-surface');
+      const grid = getComputedStyle(document.documentElement).getPropertyValue('--c-surface-2');
+      const labelColor = getComputedStyle(document.documentElement).getPropertyValue('--c-muted');
+      const textColor = getComputedStyle(document.documentElement).getPropertyValue('--c-text');
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--c-accent');
+
+      if (!gaugeChart) {
+        gaugeChart = Highcharts.chart('water-gauge', {
+          chart: { type: 'solidgauge', backgroundColor: 'transparent', height: '100%' },
+          title: null,
+          pane: {
+            center: ['50%', '60%'], size: '100%', startAngle: -90, endAngle: 90,
+            background: { backgroundColor: grid, innerRadius: '60%', outerRadius: '100%', shape: 'arc', borderColor: 'transparent' }
+          },
+          tooltip: { enabled: false },
+          exporting: { enabled: false },
+          yAxis: { min: 0, max: goalL, lineWidth: 0, tickWidth: 0, labels: { enabled: false } },
+          plotOptions: {
+            solidgauge: {
+              dataLabels: {
+                y: 5, borderWidth: 0, useHTML: true,
+                formatter: function() {
+                  const pct = Math.round((ml/state.goalMl)*100) || 0;
+                  return `<div style="text-align:center">
+                    <span style="font-size:2.2rem; color:${textColor}; font-weight:800;">${this.y.toFixed(2)}L</span><br/>
+                    <span style="font-size:1rem;color:${labelColor}">${pct}% of goal</span>
+                  </div>`;
+                }
+              },
+              innerRadius: '60%', radius: '100%'
+            }
+          },
+          series: [{ name: 'Water Intake', data: [valueL], color: accent.trim() }],
+          credits: { enabled: false }
+        });
+      } else {
+        const yAxis = gaugeChart.yAxis[0];
+        yAxis.update({ max: goalL }, false);
+        gaugeChart.series[0].update({ color: accent.trim() }, false);
+        gaugeChart.series[0].setData([valueL], true);
+      }
+      const remaining = Math.max(0, state.goalMl - ml);
+      document.getElementById('goal-sub').textContent =
+        `Today: ${(ml/1000).toFixed(2)} L • Goal: ${(state.goalMl/1000).toFixed(2)} L • Remaining: ${(remaining/1000).toFixed(2)} L`;
+    }
+
+    let weeklyChart, sourcePie;
+    function renderStats() {
+      const textColor = getComputedStyle(document.documentElement).getPropertyValue('--c-text').trim();
+      const muted = getComputedStyle(document.documentElement).getPropertyValue('--c-muted').trim();
+      const grid = getComputedStyle(document.documentElement).getPropertyValue('--c-surface-2').trim();
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--c-accent').trim();
+
+      // Weekly last 7 days totals
+      const days = [];
+      const data = [];
+      for (let i=6;i>=0;i--) {
+        const d = new Date(); d.setDate(d.getDate()-i);
+        const ymd = d.toISOString().slice(0,10);
+        const mmdd = ymd.slice(5).replace('-','/');
+        days.push(mmdd);
+        data.push(Math.round(dayTotalMl(ymd)/100)/10);
+      }
+      if (!weeklyChart) {
+        weeklyChart = Highcharts.chart('weekly-chart', {
+          chart: { type: 'column', backgroundColor: 'transparent' },
+          title: null,
+          xAxis: { categories: days, crosshair: true, labels: { style:{ color: muted } } },
+          yAxis: { min:0, title: { text: 'Liters', style:{ color: muted } }, gridLineColor: grid, labels:{ style:{ color: muted } } },
+          legend: { enabled:false },
+          series: [{ name:'Water', data, color: accent }],
+          credits: { enabled:false }
+        });
+      } else {
+        weeklyChart.xAxis[0].setCategories(days, false);
+        weeklyChart.series[0].update({ color: accent }, false);
+        weeklyChart.series[0].setData(data, true);
+      }
+
+      // Sources pie
+      const totals = { tap:0, filter:0, bottled:0, fountain:0 };
+      state.entries.forEach(e=> { totals[e.source] = (totals[e.source]||0) + e.amount; });
+      const mapNames = { tap:'Tap', filter:'Filter', bottled:'Bottled', fountain:'Fountain' };
+      const pieData = Object.entries(totals).map(([k,v])=>({ name: mapNames[k], y: v })).filter(x=>x.y>0);
+      if (!sourcePie) {
+        sourcePie = Highcharts.chart('source-pie', {
+          chart: { type: 'pie', backgroundColor: 'transparent' },
+          title: null,
+          tooltip: { pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>' },
+          plotOptions: {
+            pie: {
+              allowPointSelect: true,
+              cursor: 'pointer',
+              dataLabels: { enabled: true, format: '<b>{point.name}</b>: {point.percentage:.1f} %', style:{ color: textColor } }
+            }
+          },
+          series: [{
+            name: 'Share',
+            colorByPoint: true,
+            data: pieData.length? pieData : [{name:'No data', y:1, color:grid}]
+          }],
+          credits: { enabled:false }
+        });
+      } else {
+        sourcePie.series[0].setData(pieData.length? pieData : [{name:'No data', y:1, color:grid}], true);
+      }
+    }
+
+    // ---------------- Quick amount & entry ----------------
+    function renderQuickAmount() {
+      document.getElementById('quick-amount').textContent = `${state.quickAmount} ml`;
+      SafeStorage.set('quickAmount', state.quickAmount);
+    }
+    function flash(el) {
+      el.classList.add('ring-primary');
+      if (state.settings.reduceMotion) { setTimeout(()=>el.classList.remove('ring-primary'), 80); return; }
+      setTimeout(()=>el.classList.remove('ring-primary'), 300);
+    }
+    function addEntry({ source, amount, ts }) {
+      const entry = { id: uid(), source, amount: Number(amount), ts: ts || new Date().toISOString() };
+      state.entries.push(entry); save();
+      if (source === 'filter' && state.filters.length) {
+        const filter = state.filters[state.filters.length - 1];
+        filter.usedLiters = (filter.usedLiters || 0) + (entry.amount/1000);
+        save(); renderFilters(); renderReminders();
+      }
+      renderGauge(); renderStats();
+      Toast.show('Logged water intake');
+    }
+
+    // ---------------- Filters ----------------
+    function filterStatus(filter) {
+      const usedL = Number(filter.usedLiters || 0);
+      const totalL = Number(filter.lifespanLiters) || 0;
+      const pctL = totalL>0 ? Math.min(100, Math.round((usedL/totalL)*100)) : 0;
+
+      const start = new Date(filter.startDateISO);
+      const days = Number(filter.lifespanDays) || 0;
+      const end = new Date(start.getTime() + days*86400000);
+      const daysLeft = Math.ceil((end - new Date())/86400000);
+      const timePct = days>0 ? Math.min(100, Math.round(((days - Math.max(0, daysLeft))/days)*100)) : 0;
+
+      let label = 'Good', color = 'text-green-400', bar = 'bg-[var(--c-accent)]';
+      if (pctL >= 90 || timePct >= 90 || daysLeft <= 7) { label = 'Replace Soon'; color='text-yellow-400'; bar='bg-yellow-400'; }
+      if (pctL >= 100 || daysLeft <= 0) { label = 'Replace Now'; color='text-red-400'; bar='bg-red-400'; }
+      return { pctL, timePct, daysLeft, label, color, bar };
+    }
+
+    function renderFilters() {
+      const wrap = document.getElementById('filters-list');
+      wrap.innerHTML = '';
+      if (!state.filters.length) {
+        wrap.innerHTML = `<div class="theme-muted text-sm px-2">No filters yet. Tap “Add”.</div>`;
+        return;
+      }
+      state.filters.forEach(f => {
+        const st = filterStatus(f);
+        const icon =
+          f.type === 'pitcher' ? 'fa-jug-detergent' :
+          f.type === 'inline' ? 'fa-gears' : 'fa-water';
+        const typeLabel =
+          f.type === 'pitcher' ? 'Pitcher' :
+          f.type === 'inline' ? 'In-line' : 'RO';
+
+        const el = document.createElement('div');
+        el.className = 'card p-4 rounded-xl';
+        el.innerHTML = `
+          <div class="flex justify-between items-start mb-3">
+            <div>
+              <h4 class="font-bold text-lg">${f.name}</h4>
+              <p class="text-xs theme-muted">${typeLabel}</p>
+              <p class="text-sm ${st.color} font-medium mt-1">Status: ${st.label}${st.daysLeft<=0?' (expired)':''}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <i class="fa-solid ${icon} text-3xl" style="color: var(--c-accent)"></i>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1 theme-muted">
+                <span>Lifespan (liters)</span>
+                <span>${(f.usedLiters||0).toFixed(0)} / ${f.lifespanLiters} L</span>
+              </div>
+              <div class="w-full theme-surface-2 rounded-full h-2.5">
+                <div class="${st.bar} h-2.5 rounded-full" style="width: ${Math.min(100, st.pctL)}%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1 theme-muted">
+                <span>Lifespan (time)</span>
+                <span>${st.daysLeft>0? `${st.daysLeft} days remaining` : '0 days remaining'}</span>
+              </div>
+              <div class="w-full theme-surface-2 rounded-full h-2.5">
+                <div class="${st.bar} h-2.5 rounded-full" style="width: ${Math.min(100, st.timePct)}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-4">
+            <button data-act="log" data-id="${f.id}" class="px-3 py-2 theme-bg rounded-lg border theme-border hover:opacity-90 text-sm">
+              <i class="fa-solid fa-plus mr-1"></i> Log liters
+            </button>
+            <button data-act="replace" data-id="${f.id}" class="px-3 py-2 rounded-lg hover:opacity-90 text-sm" style="background: var(--c-primary); color: var(--c-bg);">
+              <i class="fa-solid fa-arrows-rotate mr-1"></i> Replace
+            </button>
+            <button data-act="sanitize" data-id="${f.id}" class="px-3 py-2 theme-bg rounded-lg border theme-border hover:opacity-90 text-sm">
+              <i class="fa-solid fa-soap mr-1"></i> Rinse/Sanitize
+            </button>
+            <button data-act="edit" data-id="${f.id}" class="px-3 py-2 theme-bg rounded-lg border theme-border hover:opacity-90 text-sm">
+              <i class="fa-solid fa-pen mr-1"></i> Edit
+            </button>
+          </div>
+        `;
+        el.querySelectorAll('button[data-id]').forEach(btn=>{
+          btn.addEventListener('click', ()=>handleFilterAction(f.id, btn.getAttribute('data-act')));
+        });
+        wrap.appendChild(el);
+      });
+    }
+
+    function promptNumberIOS(title, placeholder, defaultValue, onConfirm) {
+      const sheetId = 'prompt-sheet';
+      document.getElementById(sheetId)?.remove();
+      const sheet = document.createElement('div');
+      sheet.id = sheetId;
+      sheet.className = 'fixed inset-x-0 bottom-0 max-w-[834px] mx-auto theme-surface rounded-t-2xl border-t theme-border p-4 z-50 sheet-handle';
+      sheet.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="font-bold">${title}</h4>
+          <button class="theme-muted hover:opacity-90" data-close aria-label="Close"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <label class="text-xs theme-muted">${placeholder}</label>
+        <input type="number" id="prompt-input" class="mt-1 w-full theme-bg theme-text rounded-lg border theme-border p-3" value="${defaultValue||''}" />
+        <div class="flex items-center justify-between mt-4">
+          <button data-close class="px-4 py-2 rounded-lg theme-bg border theme-border">Cancel</button>
+          <button id="prompt-ok" class="px-4 py-2 rounded-lg font-semibold hover:opacity-90" style="background: var(--c-primary); color: var(--c-bg);">OK</button>
+        </div>
+      `;
+      document.body.appendChild(sheet);
+      const close = () => sheet.remove();
+      sheet.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', close));
+      sheet.querySelector('#prompt-ok').addEventListener('click', ()=>{
+        const val = Number(sheet.querySelector('#prompt-input').value);
+        if (!val || val <= 0) { Toast.show('Enter a valid number'); return; }
+        onConfirm(val);
+        close();
+      });
+    }
+    function confirmIOS(title, onYes) {
+      const id = 'confirm-sheet';
+      document.getElementById(id)?.remove();
+      const sheet = document.createElement('div');
+      sheet.id = id;
+      sheet.className = 'fixed inset-x-0 bottom-0 max-w-[834px] mx-auto theme-surface rounded-t-2xl border-t theme-border p-4 z-50 sheet-handle';
+      sheet.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="font-bold">${title}</h4>
+          <button class="theme-muted hover:opacity-90" data-close aria-label="Close"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <div class="flex items-center justify-between mt-2">
+          <button data-close class="px-4 py-2 rounded-lg theme-bg border theme-border">Cancel</button>
+          <button id="confirm-yes" class="px-4 py-2 rounded-lg font-semibold hover:opacity-90" style="background: var(--c-primary); color: var(--c-bg);">Yes</button>
+        </div>
+      `;
+      document.body.appendChild(sheet);
+      const close = () => sheet.remove();
+      sheet.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', close));
+      sheet.querySelector('#confirm-yes').addEventListener('click', ()=>{ onYes(); close(); });
+    }
+    function handleFilterAction(id, act) {
+      const f = state.filters.find(x=>x.id===id);
+      if (!f) return;
+      if (act === 'log') {
+        promptNumberIOS('Log milliliters through filter', 'Milliliters', 250, (ml)=>{
+          f.usedLiters = (f.usedLiters||0) + (ml/1000);
+          save(); renderFilters(); renderReminders();
+          Toast.show('Filter usage updated');
+        });
+      } else if (act === 'replace') {
+        confirmIOS('Confirm cartridge replacement?', ()=>{
+          f.usedLiters = 0;
+          f.startDateISO = todayYMD();
+          save(); renderFilters(); renderReminders();
+          Toast.show('Filter replaced');
+        });
+      } else if (act === 'sanitize') {
+        openChecklistQuick(['Remove cartridge', 'Rinse housing', 'Sanitize (per instructions)', 'Reassemble and flush 2 L']);
+      } else if (act === 'edit') {
+        openFilterModal(f);
+      }
+    }
+
+    // ---------------- Reminders & Checklist ----------------
+    function daysDiffFromNow(iso) {
+      const now = new Date();
+      const t = new Date(iso);
+      return Math.ceil((t - now) / 86400000);
+    }
+    function buildReminders() {
+      const items = [];
+      state.filters.forEach(f=>{
+        const st = filterStatus(f);
+        if ((st.daysLeft <= 10 || st.pctL >= 85) && !state.mutedReminders[f.id]) {
+          items.push({
+            id: 'filter-'+f.id,
+            type: 'filter',
+            title: `Filter replacement due: ${f.name}`,
+            message: st.daysLeft<=0 ? 'Lifespan exceeded.' : 'Filter nearing end-of-life.',
+            severity: st.daysLeft<=0 || st.pctL>=100 ? 'danger' : 'warning',
+            filterId: f.id
+          });
+        }
+      });
+      state.tasks.forEach(t=>{
+        if (!t.dueISO) return;
+        const days = daysDiffFromNow(t.dueISO);
+        if (days <= 2 && !t.done) {
+          items.push({
+            id:'task-'+t.id,
+            type:'task',
+            title:`Task: ${t.title}`,
+            message: days<0 ? 'Overdue' : `Due in ${days} day(s)`,
+            severity: days<0 ? 'danger' : 'warning',
+            taskId: t.id
+          });
+        }
+      });
+      return items;
+    }
+    function renderReminders() {
+      const wrap = document.getElementById('reminders');
+      wrap.innerHTML = '';
+      const items = buildReminders();
+      if (!items.length) {
+        wrap.innerHTML = `<div class="card p-4 rounded-xl theme-muted text-sm">No reminders for now.</div>`;
+        return;
+      }
+      items.forEach(r=>{
+        const colorBox = r.severity==='danger' ? 'bg-red-500/20 text-red-400' : 'bg-yellow-500/20 text-yellow-400';
+        const el = document.createElement('div');
+        el.className = 'card p-4 rounded-xl';
+        el.innerHTML = `
+          <div class="flex items-start gap-4">
+            <div class="${colorBox} rounded-lg p-3 mt-1">
+              <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+            </div>
+            <div class="flex-1">
+              <h4 class="font-bold">${r.title}</h4>
+              <p class="text-sm theme-muted mb-3">${r.message}</p>
+              <div class="flex gap-2 flex-wrap">
+                ${r.type==='filter' ? `
+                  <button data-action="order" class="text-sm font-semibold px-3 py-2 rounded-lg hover:opacity-90" style="background: var(--c-primary); color: var(--c-bg);">Order replacement</button>
+                  <button data-action="mute" class="text-sm px-3 py-2 theme-bg border theme-border rounded-lg hover:opacity-90">Mute</button>
+                ` : `
+                  <button data-action="done" class="text-sm font-semibold px-3 py-2 rounded-lg hover:opacity-90" style="background: var(--c-primary); color: var(--c-bg);">Mark done</button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+        el.querySelectorAll('button').forEach(b=>{
+          b.addEventListener('click', ()=>{
+            const action = b.getAttribute('data-action');
+            if (r.type==='filter') {
+              if (action==='order') Toast.show('Open vendor link to order (demo)');
+              if (action==='mute') {
+                state.mutedReminders[r.filterId] = true; save(); renderReminders();
+                Toast.show('Reminder muted');
+              }
+            } else if (r.type==='task') {
+              if (action==='done') {
+                const t = state.tasks.find(x=>x.id===r.taskId);
+                if (t) {
+                  t.done = true;
+                  if (Number(t.intervalDays)>0 && t.dueISO) {
+                    const next = new Date(t.dueISO);
+                    next.setDate(next.getDate()+Number(t.intervalDays));
+                    t.dueISO = next.toISOString().slice(0,10);
+                    t.done = false;
+                  }
+                  save(); renderChecklist(); renderReminders();
+                  Toast.show('Task updated');
+                }
+              }
+            }
+          });
+        });
+        wrap.appendChild(el);
+      });
+    }
+
+    function renderChecklist() {
+      const wrap = document.getElementById('checklist');
+      wrap.innerHTML = '';
+      if (!state.tasks.length) {
+        wrap.innerHTML = `<div class="theme-muted text-sm">No tasks yet. Add a maintenance task.</div>`;
+        return;
+      }
+      state.tasks.forEach(t=>{
+        const dueTxt = t.dueISO ? ` • due ${t.dueISO}` : '';
+        const el = document.createElement('div');
+        el.className = 'flex items-center justify-between';
+        el.innerHTML = `
+          <div class="flex items-center gap-3">
+            ${t.done ? '<i class="fa-solid fa-circle-check text-green-400"></i>' : `<i class="fa-regular fa-circle" style="color: var(--c-accent)"></i>`}
+            <span class="${t.done ? 'theme-muted line-through' : ''}">${t.title}${dueTxt}</span>
+          </div>
+          <div class="flex items-center gap-3 theme-muted">
+            <button data-action="toggle" class="hover:opacity-90" aria-label="Toggle"><i class="fa-solid fa-check"></i></button>
+            <button data-action="edit" class="hover:opacity-90" aria-label="Edit"><i class="fa-solid fa-pen"></i></button>
+            <button data-action="delete" class="hover:opacity-90" aria-label="Delete"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `;
+        el.querySelectorAll('button').forEach(btn=>{
+          btn.addEventListener('click', ()=>{
+            const action = btn.getAttribute('data-action');
+            if (action==='toggle') {
+              t.done = !t.done; save(); renderChecklist(); renderReminders();
+              Toast.show(t.done ? 'Task completed' : 'Task reopened');
+            } else if (action==='edit') {
+              openTaskModal(t);
+            } else if (action==='delete') {
+              confirmIOS('Delete this task?', ()=>{
+                state.tasks = state.tasks.filter(x=>x.id!==t.id); save(); renderChecklist(); renderReminders();
+                Toast.show('Task deleted');
+              });
+            }
+          });
+        });
+        wrap.appendChild(el);
+      });
+    }
+
+    function openChecklistQuick(items) {
+      items.forEach(title=>{
+        state.tasks.push({ id: uid(), title, done: false, intervalDays: 0, dueISO: todayYMD() });
+      });
+      save(); renderChecklist(); renderReminders();
+      Toast.show('Checklist added');
+    }
+
+    // ---------------- Modals helpers ----------------
+    const backdrop = document.getElementById('modal-backdrop');
+    function openModal(id) {
+      backdrop.classList.remove('hidden');
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModals() {
+      backdrop.classList.add('hidden');
+      document.querySelectorAll('#goal-modal, #add-water-modal, #filter-modal, #task-modal')
+        .forEach(m=>m.classList.add('hidden'));
+    }
+    backdrop.addEventListener('click', closeModals);
+    document.addEventListener('click', (e)=>{
+      if (e.target.classList && e.target.classList.contains('close-modal')) closeModals();
+    });
+
+    // ---------------- UI Bindings ----------------
+    // Goal modal
+    document.addEventListener('DOMContentLoaded', ()=>{
+      document.getElementById('edit-goal').addEventListener('click', ()=>{
+        document.getElementById('goal-input').value = state.goalMl;
+        openModal('goal-modal');
+      });
+      document.getElementById('save-goal').addEventListener('click', ()=>{
+        const val = Number(document.getElementById('goal-input').value);
+        if (val < 250) { Toast.show('Minimum is 250 ml'); return; }
+        state.goalMl = val; save(); closeModals(); renderGauge(); Toast.show('Goal updated');
+      });
+
+      // Add water modal
+      document.getElementById('add-water-fab').addEventListener('click', ()=>{
+        document.getElementById('add-datetime').value = new Date().toISOString().slice(0,16);
+        document.getElementById('add-amount').value = state.quickAmount;
+        document.getElementById('add-source').value = 'tap';
+        openModal('add-water-modal');
+      });
+      document.getElementById('confirm-add-water').addEventListener('click', ()=>{
+        const source = document.getElementById('add-source').value;
+        const amount = Number(document.getElementById('add-amount').value);
+        const dt = document.getElementById('add-datetime').value;
+        if (!amount || amount <= 0) { Toast.show('Enter amount'); return; }
+        const ts = dt ? new Date(dt).toISOString() : new Date().toISOString();
+        addEntry({ source, amount, ts });
+        closeModals();
+      });
+
+      // Quick buttons
+      document.querySelectorAll('.quick-btn').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const source = btn.getAttribute('data-source');
+          addEntry({ source, amount: state.quickAmount });
+          flash(btn);
+        });
+      });
+      document.getElementById('minus-amount').addEventListener('click', ()=>{
+        state.quickAmount = Math.max(50, state.quickAmount - 50);
+        renderQuickAmount(); Toast.show('Amount updated');
+      });
+      document.getElementById('plus-amount').addEventListener('click', ()=>{
+        state.quickAmount = state.quickAmount + 50;
+        renderQuickAmount(); Toast.show('Amount updated');
+      });
+
+      // Add/Edit filter modal
+      document.getElementById('add-filter').addEventListener('click', ()=>openFilterModal());
+      // Add/Edit task modal
+      document.getElementById('add-task').addEventListener('click', ()=>openTaskModal());
+
+      // Avatar/settings click -> open Settings tab
+      document.getElementById('open-settings').addEventListener('click', ()=>{
+        setTab('settings');
+        Toast.show('Settings opened');
+      });
+
+      // Bottom nav behavior
+      tabButtons().forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const tab = btn.getAttribute('data-tab');
+          setTab(tab);
+        });
+      });
+    });
+
+    function openFilterModal(data) {
+      document.getElementById('f-name').value = data?.name || '';
+      document.getElementById('f-type').value = data?.type || 'pitcher';
+      document.getElementById('f-liters').value = data?.lifespanLiters || '';
+      document.getElementById('f-days').value = data?.lifespanDays || '';
+      document.getElementById('f-start').value = data?.startDateISO || todayYMD();
+      document.getElementById('f-used').value = data?.usedLiters || 0;
+      document.getElementById('save-filter').onclick = ()=>{
+        const name = document.getElementById('f-name').value.trim();
+        const type = document.getElementById('f-type').value;
+        const liters = Number(document.getElementById('f-liters').value);
+        const days = Number(document.getElementById('f-days').value);
+        const start = document.getElementById('f-start').value || todayYMD();
+        const used = Number(document.getElementById('f-used').value) || 0;
+        if (!name || !liters || !days) { Toast.show('Please fill all fields'); return; }
+        if (data) {
+          data.name = name; data.type = type; data.lifespanLiters = liters; data.lifespanDays = days; data.startDateISO = start; data.usedLiters = used;
+        } else {
+          state.filters.push({ id: uid(), name, type, lifespanLiters: liters, lifespanDays: days, startDateISO: start, usedLiters: used });
+        }
+        save(); closeModals(); renderFilters(); renderReminders(); Toast.show('Filter saved');
+      };
+      openModal('filter-modal');
+    }
+
+    function openTaskModal(data) {
+      document.getElementById('task-title').value = data?.title || '';
+      document.getElementById('task-interval').value = data?.intervalDays ?? 7;
+      document.getElementById('task-due').value = data?.dueISO || todayYMD();
+      document.getElementById('save-task').onclick = ()=>{
+        const title = document.getElementById('task-title').value.trim();
+        const intervalDays = Number(document.getElementById('task-interval').value);
+        const dueISO = document.getElementById('task-due').value || todayYMD();
+        if (!title) { Toast.show('Enter task title'); return; }
+        if (data) {
+          data.title = title; data.intervalDays = intervalDays; data.dueISO = dueISO;
+        } else {
+          state.tasks.push({ id: uid(), title, done: false, intervalDays, dueISO });
+        }
+        save(); closeModals(); renderChecklist(); renderReminders(); Toast.show('Task saved');
+      };
+      openModal('task-modal');
+    }
+
+    // ---------------- Settings bindings ----------------
+    function syncSettingsUI() {
+      document.getElementById('set-theme').value = state.settings.theme;
+      document.getElementById('set-font').value = state.settings.font === 'System' ? 'System' : state.settings.font;
+      document.getElementById('set-accent').value = state.settings.accent;
+      document.getElementById('set-reduce-motion').checked = !!state.settings.reduceMotion;
+    }
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const themeSel = document.getElementById('set-theme');
+      const fontSel = document.getElementById('set-font');
+      const accentSel = document.getElementById('set-accent');
+      const reduceChk = document.getElementById('set-reduce-motion');
+
+      themeSel.addEventListener('change', ()=>{
+        state.settings.theme = themeSel.value; save(); applyAppearance(); renderGauge(); renderStats();
+      });
+      fontSel.addEventListener('change', ()=>{
+        state.settings.font = fontSel.value; save(); applyAppearance();
+        Toast.show('Font updated');
+      });
+      accentSel.addEventListener('change', ()=>{
+        state.settings.accent = accentSel.value; save(); applyAppearance(); renderGauge(); renderStats(); renderFilters();
+      });
+      reduceChk.addEventListener('change', ()=>{
+        state.settings.reduceMotion = reduceChk.checked; save();
+        Toast.show('Motion preference updated');
+      });
+
+      // Data actions
+      document.getElementById('export-data').addEventListener('click', ()=>{
+        const payload = {
+          goalMl: state.goalMl, quickAmount: state.quickAmount,
+          entries: state.entries, filters: state.filters, tasks: state.tasks,
+          settings: state.settings
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `jowater-backup-${new Date().toISOString().slice(0,10)}.json`;
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+        Toast.show('Exported JSON');
+      });
+      document.getElementById('import-data').addEventListener('click', ()=>{
+        document.getElementById('import-file').click();
+      });
+      document.getElementById('import-file').addEventListener('change', (e)=>{
+        const file = e.target.files?.[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            state.goalMl = data.goalMl ?? state.goalMl;
+            state.quickAmount = data.quickAmount ?? state.quickAmount;
+            state.entries = Array.isArray(data.entries)? data.entries : state.entries;
+            state.filters = Array.isArray(data.filters)? data.filters : state.filters;
+            state.tasks = Array.isArray(data.tasks)? data.tasks : state.tasks;
+            state.settings = Object.assign(state.settings, data.settings||{});
+            save(); applyAppearance();
+            renderQuickAmount(); renderGauge(); renderFilters(); renderChecklist(); renderReminders(); renderStats();
+            Toast.show('Data imported');
+          } catch {
+            Toast.show('Invalid JSON file');
+          }
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('reset-data').addEventListener('click', ()=>{
+        confirmIOS('Reset demo data?', ()=>{
+          state.entries = [];
+          state.filters = [];
+          state.tasks = [];
+          save();
+          seedIfEmpty(); // keep demo feel
+          renderQuickAmount(); renderGauge(); renderFilters(); renderChecklist(); renderReminders(); renderStats();
+          setTab('home');
+          Toast.show('Data reset');
+        });
+      });
+    });
+
+    // ---------------- Seed demo content if empty ----------------
+    function seedIfEmpty() {
+      if (!state.filters.length) {
+        state.filters = [
+          { id: uid(), name:'Kitchen Pitcher', type:'pitcher', lifespanLiters:400, lifespanDays:60, startDateISO: todayYMD(), usedLiters:320 },
+          { id: uid(), name:'Fridge In-Line', type:'inline', lifespanLiters:1100, lifespanDays:90, startDateISO: todayYMD(), usedLiters:1050 }
+        ];
+      }
+      if (!state.tasks.length) {
+        state.tasks = [
+          { id: uid(), title:'Rinse pitcher before refill', done:false, intervalDays: 0, dueISO: todayYMD() },
+          { id: uid(), title:'Sanitize pitcher (weekly)', done:true, intervalDays: 7, dueISO: todayYMD() },
+          { id: uid(), title:'Check RO membrane pressure', done:false, intervalDays: 30, dueISO: todayYMD() }
+        ];
+      }
+      save();
+    }
+
+    // ---------------- Init ----------------
+    document.addEventListener('DOMContentLoaded', ()=>{
+      seedIfEmpty();
+      applyAppearance();
+      renderQuickAmount();
+      renderGauge();
+      renderFilters();
+      renderReminders();
+      renderChecklist();
+      renderStats();
+      setTab(state.currentTab || 'home');
+    });
+
+    // Keyboard: close modals on Escape
+    document.addEventListener('keydown', (e)=>{
+      if (e.key === 'Escape') closeModals();
+    });
+  </script>
+
+
+</body></html>
