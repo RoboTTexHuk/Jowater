@@ -1186,13 +1186,8 @@ class _HarborWebState extends State<HarborWeb> with WidgetsBindingObserver {
                       visible: !_scrim,
                       child: const SplashBeacon(),
                     ),
-                    if (_spinner)
-                      const IgnorePointer(
-                        ignoring: true,
-                        child: Center(
-                          child: CircularProgressIndicator(color: Colors.white),
-                        ),
-                      ),
+
+
                   ],
                 ),
               ),
